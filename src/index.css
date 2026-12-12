@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --accent-color: #4ADE00;
+  --studio-bg: #F4F4F2;
+  --ink-primary: #111111;
+  --ink-secondary: #6B7280;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--studio-bg);
+    color: var(--ink-primary);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--studio-bg);
+  }
+}
+
+/* Studio Perspective & 3D Rack Utilities */
+.rack-stage-perspective {
+  perspective: 1400px;
+  perspective-origin: 50% 42%;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Metallic Brushed Steel Rod */
+.brushed-steel-rod {
+  background: linear-gradient(
+    180deg,
+    #525252 0%,
+    #d4d4d4 18%,
+    #fafafa 36%,
+    #9ca3af 58%,
+    #404040 85%,
+    #262626 100%
+  );
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.16),
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    inset 0 1px 1px rgba(255, 255, 255, 0.7);
+}
+
+/* Infinite Smooth Marquee Animation */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+/* Hide scrollbars cleanly for mobile snap rail */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Studio Garment Blend */
+.studio-garment-blend {
+  mix-blend-mode: multiply;
+}
