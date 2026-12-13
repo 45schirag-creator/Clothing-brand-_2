@@ -4,14 +4,17 @@
 
 :root {
   --accent-color: #4ADE00;
+  --accent-rgb: 74 222 0;
   --studio-bg: #F4F4F2;
+  --studio-rgb: 244 244 242;
   --ink-primary: #111111;
+  --ink-rgb: 17 17 17;
   --ink-secondary: #6B7280;
+  --muted-rgb: 107 114 128;
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     background-color: var(--studio-bg);
     color: var(--ink-primary);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -20,6 +23,16 @@
   body {
     overflow-x: hidden;
     background-color: var(--studio-bg);
+  }
+
+  button,
+  a,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 

@@ -59,7 +59,7 @@ export default function SizeFinderModal({ isOpen, onClose, onApplySize, productN
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-ink/45 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <motion.div

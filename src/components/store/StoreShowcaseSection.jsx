@@ -84,7 +84,7 @@ export default function StoreShowcaseSection() {
                       cssFilter={item.colorways[0].cssFilter}
                       silhouette={item.silhouette}
                       colorHex={item.colorways[0].hex}
-                      className="w-full h-full drop-shadow-md"
+                      className="w-full h-full"
                     />
                   </div>
                 ))}

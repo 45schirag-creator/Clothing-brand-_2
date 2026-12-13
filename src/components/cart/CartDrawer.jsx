@@ -163,7 +163,7 @@ export default function CartDrawer() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-ink/45 backdrop-blur-sm flex justify-end"
+          className="fixed inset-0 z-50 bg-ink/50 flex justify-end"
           onClick={() => setIsCartOpen(false)}
         >
           <motion.aside

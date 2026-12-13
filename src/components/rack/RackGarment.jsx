@@ -15,15 +15,14 @@ const RackGarment = React.forwardRef(function RackGarment(
   if (hasAnyHovered && !isHovered) {
     const distance = index - hoveredIndex;
     const direction = distance < 0 ? -1 : 1;
-    const magnitude = Math.max(16, 42 - Math.abs(distance) * 8);
+    const magnitude = Math.max(16, 40 - Math.abs(distance) * 8);
     shiftX = direction * magnitude;
   }
 
   return (
     <motion.div
       ref={ref}
-      layout
-      initial={{ opacity: 0.96, y: 0 }}
+      initial={false}
       animate={{
         opacity: hasAnyHovered ? (isHovered ? 1 : 0.78) : 0.98,
         x: shiftX,
@@ -34,9 +33,9 @@ const RackGarment = React.forwardRef(function RackGarment(
       exit={{ opacity: 0, scale: 0.85, y: 12 }}
       transition={{
         type: 'spring',
-        stiffness: 260,
-        damping: 24,
-        mass: 0.9,
+        stiffness: 280,
+        damping: 26,
+        mass: 0.85,
       }}
       onMouseEnter={() => onHover(index)}
       onFocus={() => onHover(index)}
@@ -53,13 +52,13 @@ const RackGarment = React.forwardRef(function RackGarment(
       style={{
         zIndex: isHovered ? 40 : totalCount - index,
         transformOrigin: '50% 11%',
-        marginLeft: index === 0 ? '0px' : '-22px',
-        marginRight: '-6px',
+        marginLeft: index === 0 ? '0px' : '-12px',
+        marginRight: '-4px',
       }}
-      className="relative preserve-3d cursor-pointer select-none outline-none focus-visible:ring-1 focus-visible:ring-ink group"
+      className="relative preserve-3d will-change-transform cursor-pointer select-none outline-none focus-visible:ring-1 focus-visible:ring-ink group"
     >
       <div
-        className="relative w-[166px] lg:w-[200px] xl:w-[222px] h-[246px] lg:h-[296px] xl:h-[326px] flex items-start justify-center"
+        className="relative w-[160px] lg:w-[192px] xl:w-[214px] h-[240px] lg:h-[290px] xl:h-[318px] flex items-start justify-center"
         style={{
           marginTop: product.hookOffsetY || '0px',
         }}
@@ -70,22 +69,18 @@ const RackGarment = React.forwardRef(function RackGarment(
           cssFilter={defaultColorway.cssFilter}
           silhouette={product.silhouette}
           colorHex={defaultColorway.hex}
-          className="w-full h-full drop-shadow-[0_18px_20px_rgba(0,0,0,0.12)]"
+          className="w-full h-full"
         />
 
         {product.isNewDrop && isHovered && (
-          <motion.span
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="absolute bottom-3 left-1/2 -translate-x-1/2 px-2 py-0.5 text-[9px] font-mono font-bold uppercase tracking-widest bg-ink text-accent whitespace-nowrap"
-          >
+          <span className="absolute bottom-3 left-1/2 -translate-x-1/2 px-2 py-0.5 text-[9px] font-mono font-bold uppercase tracking-widest bg-ink text-accent whitespace-nowrap pointer-events-none">
             NEW DROP
-          </motion.span>
+          </span>
         )}
       </div>
 
       <div
-        className={`mx-auto mt-1 h-2.5 rounded-full bg-black/15 blur-[7px] transition-all duration-300 ${
+        className={`mx-auto mt-1 h-2.5 rounded-full bg-black/15 blur-[6px] transition-opacity duration-200 pointer-events-none ${
           isHovered ? 'w-32 opacity-35' : 'w-20 opacity-15'
         }`}
       />

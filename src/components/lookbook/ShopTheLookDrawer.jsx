@@ -37,7 +37,8 @@ export default function ShopTheLookDrawer({ look, onClose }) {
       defaults[product.id] = available;
     });
     setSelectedSizes(defaults);
-  }, [look, resolvedItems]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [look?.id]);
 
   useEffect(() => {
     const onEsc = (e) => {
@@ -58,7 +59,7 @@ export default function ShopTheLookDrawer({ look, onClose }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-ink/45 backdrop-blur-sm flex justify-end"
+          className="fixed inset-0 z-50 bg-ink/50 flex justify-end"
           onClick={onClose}
         >
           <motion.aside

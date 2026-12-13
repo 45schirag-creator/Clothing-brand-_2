@@ -99,7 +99,7 @@ export default function LookbookSection() {
                             cssFilter={item.colorway.cssFilter}
                             silhouette={item.product.silhouette}
                             colorHex={item.colorway.hex}
-                            className="w-full h-full drop-shadow-[0_12px_14px_rgba(0,0,0,0.08)]"
+                            className="w-full h-full"
                           />
                         </div>
                       ))}

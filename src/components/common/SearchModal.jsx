@@ -38,7 +38,7 @@ export default function SearchModal() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-ink/45 backdrop-blur-sm flex items-start justify-center pt-16 sm:pt-24 px-4"
+          className="fixed inset-0 z-50 bg-ink/50 flex items-start justify-center pt-16 sm:pt-24 px-4"
           onClick={() => setIsSearchOpen(false)}
         >
           <motion.div

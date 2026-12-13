@@ -47,9 +47,9 @@ export default function Header() {
   return (
     <>
       <header
-        className={`fixed top-0 inset-x-0 z-40 h-16 transition-all duration-300 ${
+        className={`fixed top-0 inset-x-0 z-40 h-16 transition-colors duration-200 ${
           scrolled
-            ? 'bg-studio/88 backdrop-blur-md border-b border-hairline'
+            ? 'bg-studio/95 border-b border-hairline'
             : 'bg-transparent border-b border-transparent'
         }`}
       >
@@ -115,11 +115,11 @@ export default function Header() {
           </div>
 
           {/* Right Utility Actions */}
-          <div className="flex items-center justify-end gap-3 sm:gap-5">
+          <div className="flex items-center justify-end gap-1.5 sm:gap-4">
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
-              className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-ink hover:opacity-60 transition-opacity"
+              className="inline-flex items-center gap-1.5 p-2 sm:p-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-ink hover:opacity-60 transition-opacity"
               aria-label="Search products"
             >
               <Search className="w-4 h-4 md:w-3.5 md:h-3.5" strokeWidth={1.5} />
@@ -129,7 +129,7 @@ export default function Header() {
             <button
               type="button"
               onClick={() => setIsWishlistOpen(true)}
-              className="relative inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-ink hover:opacity-60 transition-opacity"
+              className="relative inline-flex items-center gap-1.5 p-2 sm:p-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-ink hover:opacity-60 transition-opacity"
               aria-label="Saved items"
             >
               <Heart className="w-4 h-4 md:w-3.5 md:h-3.5" strokeWidth={1.5} />
@@ -144,7 +144,7 @@ export default function Header() {
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-ink hover:opacity-60 transition-opacity"
+              className="inline-flex items-center gap-1.5 p-2 sm:p-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-ink hover:opacity-60 transition-opacity"
               aria-label="Shopping bag"
             >
               <ShoppingBag className="w-4 h-4 md:w-3.5 md:h-3.5" strokeWidth={1.5} />
@@ -172,7 +172,7 @@ export default function Header() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm md:hidden"
+            className="fixed inset-0 z-50 bg-ink/50 md:hidden"
             onClick={() => setMobileMenuOpen(false)}
           >
             <motion.div

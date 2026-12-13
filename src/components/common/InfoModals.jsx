@@ -22,7 +22,7 @@ export function StorePerksModal() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-ink/45 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4"
           onClick={() => setIsPerksOpen(false)}
         >
           <motion.div
@@ -103,7 +103,7 @@ export function AboutModal() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-ink/45 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4"
           onClick={() => setIsAboutOpen(false)}
         >
           <motion.div

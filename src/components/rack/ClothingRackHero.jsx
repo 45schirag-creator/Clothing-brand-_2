@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
@@ -18,6 +18,7 @@ export default function ClothingRackHero({ onInspectProduct }) {
   const [mobileActiveIdx, setMobileActiveIdx] = useState(0);
 
   const mobileRailRef = useRef(null);
+  const scrollRafRef = useRef(null);
 
   const filteredProducts = useMemo(() => {
     if (selectedCategory === 'ALL DROPS') return products;
@@ -35,53 +36,65 @@ export default function ClothingRackHero({ onInspectProduct }) {
     setLastFocusedIndex(safeIdx);
     setMobileActiveIdx(0);
     if (mobileRailRef.current) {
-      mobileRailRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+      mobileRailRef.current.scrollTo({ left: 0, behavior: 'auto' });
     }
   }, [selectedCategory, filteredProducts.length]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current);
+    };
+  }, []);
 
   const activeDesktopProduct =
     filteredProducts[hoveredIndex ?? lastFocusedIndex] || filteredProducts[0];
   const activeMobileProduct = filteredProducts[mobileActiveIdx] || filteredProducts[0];
 
-  const handleDesktopHover = (idx) => {
+  const handleDesktopHover = useCallback((idx) => {
     setHoveredIndex(idx);
     if (idx !== null) setLastFocusedIndex(idx);
-  };
+  }, []);
 
-  // Detect centered garment on mobile snap carousel
-  const handleMobileScroll = () => {
-    const container = mobileRailRef.current;
-    if (!container) return;
-    const containerCenter = container.scrollLeft + container.clientWidth / 2;
-    const cards = container.querySelectorAll('[data-rack-card="true"]');
-    let closestIdx = 0;
-    let closestDist = Infinity;
-    cards.forEach((card, idx) => {
-      const cardCenter = card.offsetLeft + card.clientWidth / 2;
-      const dist = Math.abs(containerCenter - cardCenter);
-      if (dist < closestDist) {
-        closestDist = dist;
-        closestIdx = idx;
+  // rAF-throttled centered garment detection on mobile snap carousel
+  const handleMobileScroll = useCallback(() => {
+    if (scrollRafRef.current) return;
+    scrollRafRef.current = requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const container = mobileRailRef.current;
+      if (!container) return;
+      const containerCenter = container.scrollLeft + container.clientWidth / 2;
+      const cards = container.querySelectorAll('[data-rack-card="true"]');
+      let closestIdx = 0;
+      let closestDist = Infinity;
+      for (let i = 0; i < cards.length; i += 1) {
+        const card = cards[i];
+        const cardCenter = card.offsetLeft + card.clientWidth / 2;
+        const dist = Math.abs(containerCenter - cardCenter);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestIdx = i;
+        }
       }
+      setMobileActiveIdx((prev) => (prev === closestIdx ? prev : closestIdx));
     });
-    if (closestIdx !== mobileActiveIdx) {
-      setMobileActiveIdx(closestIdx);
-    }
-  };
+  }, []);
 
-  const scrollMobileTo = (idx) => {
-    const container = mobileRailRef.current;
-    if (!container) return;
-    const bounded = Math.max(0, Math.min(idx, filteredProducts.length - 1));
-    const cards = container.querySelectorAll('[data-rack-card="true"]');
-    const targetCard = cards[bounded];
-    if (targetCard) {
-      const targetScroll =
-        targetCard.offsetLeft - container.clientWidth / 2 + targetCard.clientWidth / 2;
-      container.scrollTo({ left: targetScroll, behavior: 'smooth' });
-      setMobileActiveIdx(bounded);
-    }
-  };
+  const scrollMobileTo = useCallback(
+    (idx) => {
+      const container = mobileRailRef.current;
+      if (!container) return;
+      const bounded = Math.max(0, Math.min(idx, filteredProducts.length - 1));
+      const cards = container.querySelectorAll('[data-rack-card="true"]');
+      const targetCard = cards[bounded];
+      if (targetCard) {
+        const targetScroll =
+          targetCard.offsetLeft - container.clientWidth / 2 + targetCard.clientWidth / 2;
+        container.scrollTo({ left: targetScroll, behavior: 'smooth' });
+        setMobileActiveIdx(bounded);
+      }
+    },
+    [filteredProducts.length]
+  );
 
   return (
     <section className="relative min-h-[100dvh] w-full flex flex-col justify-between pt-20 bg-studio overflow-hidden">
@@ -108,10 +121,10 @@ export default function ClothingRackHero({ onInspectProduct }) {
                 key={category}
                 type="button"
                 onClick={() => setSelectedCategory(category)}
-                className={`relative px-3.5 py-1.5 rounded-full text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.14em] whitespace-nowrap transition-colors ${
+                className={`relative px-3.5 py-2 rounded-full text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.14em] whitespace-nowrap transition-colors ${
                   isActive
                     ? 'text-studio'
-                    : 'text-ink/75 hover:text-ink bg-white/55 border border-hairline'
+                    : 'text-ink/75 hover:text-ink bg-white/70 border border-hairline'
                 }`}
               >
                 {isActive && (
@@ -137,26 +150,22 @@ export default function ClothingRackHero({ onInspectProduct }) {
       </div>
 
       {/* DESKTOP VIRTUAL HANGING RACK (>= 768px) */}
-      <div
-        className="hidden md:flex flex-col items-center justify-center relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-6 py-4"
-        onMouseLeave={() => setHoveredIndex(null)}
-      >
-        <div className="relative w-full max-w-[1280px] flex flex-col items-center px-4 lg:px-8">
+      <div className="hidden md:flex flex-col items-center justify-center relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-6 py-4">
+        <div
+          className="relative w-full max-w-[1280px] flex flex-col items-center px-4 lg:px-8"
+          onMouseLeave={() => setHoveredIndex(null)}
+        >
           {/* Wall-Mount Brackets & Brushed-Steel Clothing Rod */}
           <div className="relative w-full h-10 flex items-center justify-center pointer-events-none">
-            {/* Ambient wall shadow behind steel rod */}
             <div className="absolute left-6 right-6 top-8 h-3 bg-black/10 blur-md rounded-full" />
 
-            {/* Left Wall-Mount Flanged Bracket */}
             <div className="absolute left-0 lg:left-2 top-1/2 -translate-y-1/2 flex items-center z-20">
               <div className="w-2.5 h-11 rounded-sm bg-gradient-to-b from-neutral-500 via-neutral-200 to-neutral-700 border border-neutral-400 shadow-md" />
               <div className="w-3 h-3 rounded-r-sm bg-neutral-700" />
             </div>
 
-            {/* Horizontal Brushed Steel Rod */}
             <div className="w-[calc(100%-24px)] h-[9px] rounded-full brushed-steel-rod z-10" />
 
-            {/* Right Wall-Mount Flanged Bracket */}
             <div className="absolute right-0 lg:right-2 top-1/2 -translate-y-1/2 flex items-center z-20">
               <div className="w-3 h-3 rounded-l-sm bg-neutral-700" />
               <div className="w-2.5 h-11 rounded-sm bg-gradient-to-b from-neutral-500 via-neutral-200 to-neutral-700 border border-neutral-400 shadow-md" />
@@ -165,7 +174,7 @@ export default function ClothingRackHero({ onInspectProduct }) {
 
           {/* Garments Hanging Along the Rod */}
           <div className="rack-stage-perspective relative -mt-[56px] lg:-mt-[62px] xl:-mt-[65px] w-full px-8 flex items-start justify-center min-h-[290px] lg:min-h-[340px] xl:min-h-[370px] pt-2">
-            <AnimatePresence initial={false} mode="popLayout">
+            <AnimatePresence initial={false}>
               {filteredProducts.map((product, idx) => (
                 <RackGarment
                   key={product.id}
@@ -181,15 +190,9 @@ export default function ClothingRackHero({ onInspectProduct }) {
           </div>
         </div>
 
-        {/* Dynamic Bottom Rack Caption (Desktop) */}
+        {/* Dynamic Bottom Rack Caption (Desktop) — Buttons stay stably mounted without key remounting */}
         {activeDesktopProduct && (
-          <motion.div
-            key={activeDesktopProduct.id}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2 }}
-            className="mt-3 sm:mt-4 flex flex-col items-center gap-2.5 text-center"
-          >
+          <div className="mt-3 sm:mt-4 flex flex-col items-center gap-2.5 text-center relative z-30">
             <div className="flex items-center gap-3 flex-wrap justify-center">
               <span className="font-display font-bold text-base lg:text-lg uppercase tracking-[0.12em] text-ink">
                 {activeDesktopProduct.name}
@@ -206,7 +209,6 @@ export default function ClothingRackHero({ onInspectProduct }) {
             </div>
 
             <div className="flex items-center gap-4 flex-wrap justify-center">
-              {/* Available colorway swatches preview */}
               <div className="flex items-center gap-1.5">
                 {activeDesktopProduct.colorways.map((cw) => (
                   <span
@@ -224,7 +226,7 @@ export default function ClothingRackHero({ onInspectProduct }) {
               <button
                 type="button"
                 onClick={() => onInspectProduct(activeDesktopProduct)}
-                className="px-4 py-1.5 rounded-full border border-ink/25 bg-white/80 hover:border-ink text-[11px] font-mono uppercase tracking-[0.14em] text-ink transition-colors"
+                className="px-4 py-2 rounded-full border border-ink/25 bg-white/85 hover:border-ink text-[11px] font-mono uppercase tracking-[0.14em] text-ink transition-colors"
               >
                 QUICK HANGER VIEW
               </button>
@@ -232,7 +234,7 @@ export default function ClothingRackHero({ onInspectProduct }) {
               <button
                 type="button"
                 onClick={() => navigate(`/product/${activeDesktopProduct.slug}`)}
-                className="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-ink text-studio hover:opacity-90 text-[11px] font-mono uppercase tracking-[0.14em] transition-all"
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-ink text-studio hover:opacity-90 text-[11px] font-mono uppercase tracking-[0.14em] transition-opacity"
               >
                 <span>SEE AVAILABILITY</span>
                 <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -242,7 +244,7 @@ export default function ClothingRackHero({ onInspectProduct }) {
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted/80">
               HOVER GARMENTS TO ROTATE • CLICK ANY PIECE FOR FRONT / BACK INSPECTION
             </p>
-          </motion.div>
+          </div>
         )}
       </div>
 
@@ -264,8 +266,9 @@ export default function ClothingRackHero({ onInspectProduct }) {
               const isCentered = idx === mobileActiveIdx;
               const cw = product.colorways[0];
               return (
-                <div
+                <button
                   key={product.id}
+                  type="button"
                   data-rack-card="true"
                   onClick={() => {
                     if (isCentered) {
@@ -274,10 +277,10 @@ export default function ClothingRackHero({ onInspectProduct }) {
                       scrollMobileTo(idx);
                     }
                   }}
-                  className="snap-center shrink-0 w-[230px] flex flex-col items-center cursor-pointer select-none"
+                  className="snap-center shrink-0 w-[230px] flex flex-col items-center cursor-pointer select-none bg-transparent border-0 p-0 text-left"
                 >
                   <div
-                    className={`relative w-[220px] h-[275px] transition-all duration-300 ease-out origin-top ${
+                    className={`relative w-[220px] h-[275px] transition-transform duration-200 ease-out origin-top will-change-transform ${
                       isCentered
                         ? 'scale-[1.06] opacity-100 z-20'
                         : 'scale-[0.86] opacity-55 z-0'
@@ -289,10 +292,10 @@ export default function ClothingRackHero({ onInspectProduct }) {
                       cssFilter={cw.cssFilter}
                       silhouette={product.silhouette}
                       colorHex={cw.hex}
-                      className="w-full h-full drop-shadow-[0_12px_14px_rgba(0,0,0,0.08)]"
+                      className="w-full h-full"
                     />
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -301,21 +304,25 @@ export default function ClothingRackHero({ onInspectProduct }) {
         {/* Mobile Floating Cue + Active Caption */}
         {activeMobileProduct && (
           <div className="w-full px-5 mt-1 flex flex-col items-center text-center gap-2.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-hairline text-[10px] font-mono uppercase tracking-[0.16em] text-ink">
+            <button
+              type="button"
+              onClick={() => onInspectProduct(activeMobileProduct)}
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 border border-hairline text-[10px] font-mono uppercase tracking-[0.16em] text-ink"
+            >
               <Sparkles
                 className="w-3 h-3"
                 style={{ color: brandConfig.accentColor }}
                 strokeWidth={1.75}
               />
               <span>TAP GARMENT TO INSPECT</span>
-            </div>
+            </button>
 
             <div className="flex items-center justify-center gap-3 w-full">
               <button
                 type="button"
                 onClick={() => scrollMobileTo(mobileActiveIdx - 1)}
                 disabled={mobileActiveIdx === 0}
-                className="p-2 rounded-full border border-hairline bg-white/75 disabled:opacity-30"
+                className="p-2.5 rounded-full border border-hairline bg-white/80 disabled:opacity-30"
                 aria-label="Previous garment"
               >
                 <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
@@ -337,7 +344,7 @@ export default function ClothingRackHero({ onInspectProduct }) {
                 type="button"
                 onClick={() => scrollMobileTo(mobileActiveIdx + 1)}
                 disabled={mobileActiveIdx >= filteredProducts.length - 1}
-                className="p-2 rounded-full border border-hairline bg-white/75 disabled:opacity-30"
+                className="p-2.5 rounded-full border border-hairline bg-white/80 disabled:opacity-30"
                 aria-label="Next garment"
               >
                 <ChevronRight className="w-4 h-4" strokeWidth={1.5} />

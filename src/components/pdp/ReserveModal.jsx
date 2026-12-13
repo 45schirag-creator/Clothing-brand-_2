@@ -61,7 +61,7 @@ export default function ReserveModal({ isOpen, onClose, product, colorway, size 
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-ink/45 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4"
       onClick={resetAndClose}
     >
       <motion.div

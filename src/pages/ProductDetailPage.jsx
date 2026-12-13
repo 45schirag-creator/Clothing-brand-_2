@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -52,13 +52,13 @@ export default function ProductDetailPage() {
   const [isSizeFinderOpen, setIsSizeFinderOpen] = useState(false);
   const [isReserveOpen, setIsReserveOpen] = useState(false);
 
-  // Hover zoom coordinates for studio gallery
-  const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
+  // Hover zoom coordinates updated directly on DOM ref (zero React re-renders)
+  const zoomStageRef = useRef(null);
   const [isZooming, setIsZooming] = useState(false);
 
   // Sync URL color parameter & document title
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, [slug]);
 
   useEffect(() => {
@@ -67,24 +67,28 @@ export default function ProductDetailPage() {
       return;
     }
     document.title = `${product.name} — ${brandConfig.brandName}`;
+  }, [product?.name, brandConfig.brandName]);
 
+  useEffect(() => {
+    if (!product) return;
     const requestedColor = searchParams.get('color');
+    let resolvedIdx = 0;
     if (requestedColor) {
       const idx = product.colorways.findIndex(
         (c) => c.name.toUpperCase() === requestedColor.toUpperCase()
       );
-      if (idx >= 0) setColorIdx(idx);
-    } else {
-      setColorIdx(0);
+      if (idx >= 0) resolvedIdx = idx;
     }
+    setColorIdx(resolvedIdx);
 
-    // Pick first in-stock size cleanly
-    const activeCw = product.colorways[0];
+    // Pick first in-stock size on the resolved colorway
+    const activeCw = product.colorways[resolvedIdx] || product.colorways[0];
     const firstInStock = SIZE_ORDER.find((s) => (activeCw?.stock?.[s] ?? 0) > 0);
     if (firstInStock) setSelectedSize(firstInStock);
     setActiveView('front');
     setQty(1);
-  }, [product, searchParams, brandConfig.brandName]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug, searchParams]);
 
   if (!product) {
     return (
@@ -128,11 +132,11 @@ export default function ProductDetailPage() {
     effectiveGalleryTab === 'back' ? activeColorway.backImage : activeColorway.frontImage;
 
   const handleMouseMove = (e) => {
-    if (effectiveGalleryTab === 'fabric') return;
+    if (effectiveGalleryTab === 'fabric' || !zoomStageRef.current) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setZoomOrigin({ x, y });
+    zoomStageRef.current.style.transformOrigin = `${x.toFixed(1)}% ${y.toFixed(1)}%`;
   };
 
   const handleAddToBag = (openDrawerAfter = false) => {
@@ -140,7 +144,8 @@ export default function ProductDetailPage() {
       showToast(`Size ${selectedSize} is sold out — tap Notify on WhatsApp`);
       return;
     }
-    addToCart(product, activeColorway, selectedSize, qty);
+    const safeQty = Math.max(1, Math.min(qty, currentStock));
+    addToCart(product, activeColorway, selectedSize, safeQty);
     if (openDrawerAfter) setIsCartOpen(true);
   };
 
@@ -208,7 +213,8 @@ export default function ProductDetailPage() {
             className="relative flex-1 my-4 min-h-[360px] sm:min-h-[460px] flex items-center justify-center overflow-hidden cursor-crosshair"
           >
             <div
-              className="w-full h-full max-h-[540px] flex items-center justify-center transition-transform duration-200 ease-out"
+              ref={zoomStageRef}
+              className="w-full h-full max-h-[540px] flex items-center justify-center transition-transform duration-150 ease-out will-change-transform"
               style={
                 effectiveGalleryTab === 'fabric'
                   ? {
@@ -218,7 +224,6 @@ export default function ProductDetailPage() {
                   : isZooming
                     ? {
                         transform: 'scale(1.85)',
-                        transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
                       }
                     : { transform: 'scale(1)', transformOrigin: '50% 50%' }
               }
@@ -234,7 +239,7 @@ export default function ProductDetailPage() {
             </div>
 
             {effectiveGalleryTab === 'fabric' && (
-              <div className="absolute bottom-3 left-3 right-3 sm:left-auto sm:right-4 sm:bottom-4 p-3 bg-white/95 backdrop-blur-sm border border-hairline max-w-xs">
+              <div className="absolute bottom-3 left-3 right-3 sm:left-auto sm:right-4 sm:bottom-4 p-3 bg-white/[0.96] border border-hairline max-w-xs">
                 <p className="font-mono text-[10px] uppercase tracking-widest text-muted">
                   TEXTILE SPECIFICATION
                 </p>
@@ -373,7 +378,11 @@ export default function ProductDetailPage() {
                     <button
                       key={cw.name}
                       type="button"
-                      onClick={() => setColorIdx(idx)}
+                      onClick={() => {
+                        setColorIdx(idx);
+                        const nextStock = cw.stock?.[selectedSize] ?? 0;
+                        if (nextStock > 0) setQty((q) => Math.min(q, nextStock));
+                      }}
                       className={`inline-flex items-center gap-2 px-3.5 py-2 border font-mono text-xs uppercase tracking-wider transition-all ${
                         active
                           ? 'border-ink bg-ink text-studio'
@@ -417,7 +426,10 @@ export default function ProductDetailPage() {
                     <button
                       key={size}
                       type="button"
-                      onClick={() => setSelectedSize(size)}
+                      onClick={() => {
+                        setSelectedSize(size);
+                        if (count > 0) setQty((q) => Math.min(q, count));
+                      }}
                       className={`relative py-3 border font-mono text-xs uppercase tracking-wider transition-all ${
                         active
                           ? 'border-ink bg-ink text-studio font-bold'
@@ -607,7 +619,7 @@ export default function ProductDetailPage() {
       </div>
 
       {/* Sticky Mobile Bottom Conversion Bar (< md) */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-studio/95 backdrop-blur-md border-t border-hairline px-3.5 py-2.5 flex items-center gap-2">
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-studio/[0.98] border-t border-hairline px-3.5 py-2.5 flex items-center gap-2">
         <div className="shrink-0 pr-1">
           <p className="font-mono font-bold text-sm text-ink">
             ₹{product.price.toLocaleString('en-IN')}

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ArrowRight, ChevronLeft, ChevronRight, Heart, X } from 'lucide-react';
 import { SIZE_ORDER } from '../../data/seedCatalog';
 import { useStore } from '../../context/StoreContext';
@@ -18,13 +18,11 @@ export default function FocusedHangerModal({
   const [colorIdx, setColorIdx] = useState(0);
   const [viewSide, setViewSide] = useState('front');
 
-  // Reset colorway and side when switching between products
   useEffect(() => {
     setColorIdx(0);
     setViewSide('front');
   }, [product?.id]);
 
-  // Keyboard navigation (Left/Right arrows cycle products, Esc closes)
   useEffect(() => {
     if (!product) return undefined;
     const handleKeyDown = (e) => {
@@ -55,7 +53,8 @@ export default function FocusedHangerModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 bg-studio/95 backdrop-blur-md flex flex-col justify-between overflow-y-auto"
+      transition={{ duration: 0.16 }}
+      className="fixed inset-0 z-50 bg-studio/[0.98] flex flex-col justify-between overflow-y-auto"
     >
       {/* Top Bar */}
       <div className="max-w-[1440px] mx-auto w-full px-4 sm:px-8 pt-5 pb-2 flex items-center justify-between">
@@ -80,7 +79,7 @@ export default function FocusedHangerModal({
             className={`p-2.5 rounded-full border transition-colors ${
               isSaved
                 ? 'border-ink bg-ink text-studio'
-                : 'border-hairline bg-white/80 text-ink hover:border-ink'
+                : 'border-hairline bg-white text-ink hover:border-ink'
             }`}
             aria-label={isSaved ? 'Remove from saved' : 'Save item'}
           >
@@ -94,7 +93,7 @@ export default function FocusedHangerModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2.5 rounded-full border border-hairline bg-white/80 text-ink hover:border-ink transition-colors"
+            className="p-2.5 rounded-full border border-hairline bg-white text-ink hover:border-ink transition-colors"
             aria-label="Close inspection view"
           >
             <X className="w-4 h-4" strokeWidth={1.5} />
@@ -104,17 +103,15 @@ export default function FocusedHangerModal({
 
       {/* Main Hanger Studio Stage with Depth-of-Field Colorways */}
       <div className="relative flex-1 flex items-center justify-center max-w-[1440px] mx-auto w-full px-4 sm:px-12 py-2 min-h-[340px]">
-        {/* Left Collection Arrow */}
         <button
           type="button"
           onClick={onPrevProduct}
-          className="absolute left-3 sm:left-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-hairline bg-white/90 hover:border-ink flex items-center justify-center shadow-sm transition-colors"
+          className="absolute left-3 sm:left-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-hairline bg-white hover:border-ink flex items-center justify-center shadow-sm transition-colors"
           aria-label="Previous garment in collection"
         >
           <ChevronLeft className="w-5 h-5" strokeWidth={1.5} />
         </button>
 
-        {/* Studio Overhead Rod Segment */}
         <div className="relative w-full max-w-3xl flex flex-col items-center">
           <div className="w-72 sm:w-96 h-[7px] rounded-full brushed-steel-rod opacity-80 mb-[-42px] sm:mb-[-48px] z-10 pointer-events-none" />
 
@@ -133,10 +130,10 @@ export default function FocusedHangerModal({
                   opacity: 0.65 - stackIndex * 0.14,
                 }}
                 whileHover={{ opacity: 0.9, scale: 0.91 }}
-                transition={{ type: 'spring', stiffness: 240, damping: 24 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 26 }}
                 style={{ zIndex: 10 - stackIndex }}
                 title={`Switch to ${cw.name}`}
-                className="hidden sm:flex absolute w-[220px] md:w-[270px] h-[300px] md:h-[360px] items-center justify-center blur-[2px] hover:blur-[0.5px] cursor-pointer transition-[filter]"
+                className="hidden sm:flex absolute w-[220px] md:w-[270px] h-[300px] md:h-[360px] items-center justify-center blur-[2px] cursor-pointer"
               >
                 <GarmentVisual
                   src={cw.frontImage}
@@ -149,34 +146,30 @@ export default function FocusedHangerModal({
               </motion.button>
             ))}
 
-            {/* Active Focused Garment */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={`${product.id}-${activeColorway.name}-${effectiveSide}`}
-                initial={{ opacity: 0, rotateY: effectiveSide === 'back' ? 18 : -18, scale: 0.96 }}
-                animate={{ opacity: 1, rotateY: 0, scale: 1 }}
-                exit={{ opacity: 0, rotateY: effectiveSide === 'back' ? -18 : 18, scale: 0.96 }}
-                transition={{ type: 'spring', stiffness: 280, damping: 26 }}
-                className="relative z-20 w-[250px] sm:w-[310px] md:w-[340px] h-[300px] sm:h-[370px] md:h-[410px] flex items-center justify-center"
-              >
-                <GarmentVisual
-                  src={displayedImage}
-                  alt={`${product.name} (${activeColorway.name}, ${effectiveSide} view)`}
-                  cssFilter={activeColorway.cssFilter}
-                  silhouette={product.silhouette}
-                  colorHex={activeColorway.hex}
-                  className="w-full h-full drop-shadow-[0_22px_28px_rgba(0,0,0,0.1)]"
-                />
-              </motion.div>
-            </AnimatePresence>
+            {/* Active Focused Garment — Instant Non-Blocking Crossfade */}
+            <motion.div
+              key={`${product.id}-${activeColorway.name}-${effectiveSide}`}
+              initial={{ opacity: 0.35, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.15, ease: 'easeOut' }}
+              className="relative z-20 w-[250px] sm:w-[310px] md:w-[340px] h-[300px] sm:h-[370px] md:h-[410px] flex items-center justify-center will-change-transform"
+            >
+              <GarmentVisual
+                src={displayedImage}
+                alt={`${product.name} (${activeColorway.name}, ${effectiveSide} view)`}
+                cssFilter={activeColorway.cssFilter}
+                silhouette={product.silhouette}
+                colorHex={activeColorway.hex}
+                className="w-full h-full"
+              />
+            </motion.div>
           </div>
         </div>
 
-        {/* Right Collection Arrow */}
         <button
           type="button"
           onClick={onNextProduct}
-          className="absolute right-3 sm:right-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-hairline bg-white/90 hover:border-ink flex items-center justify-center shadow-sm transition-colors"
+          className="absolute right-3 sm:right-8 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-hairline bg-white hover:border-ink flex items-center justify-center shadow-sm transition-colors"
           aria-label="Next garment in collection"
         >
           <ChevronRight className="w-5 h-5" strokeWidth={1.5} />
@@ -185,7 +178,6 @@ export default function FocusedHangerModal({
 
       {/* Bottom Interactive Inspection Controls */}
       <div className="max-w-3xl mx-auto w-full px-4 pb-6 pt-2 flex flex-col items-center gap-3.5 text-center">
-        {/* Title & Price */}
         <div>
           <h2 className="font-display font-extrabold text-lg sm:text-2xl uppercase tracking-[0.08em] text-ink">
             {product.name}
@@ -214,17 +206,10 @@ export default function FocusedHangerModal({
                     key={side}
                     type="button"
                     onClick={() => setViewSide(side)}
-                    className={`relative px-4 py-1 rounded-full text-[10px] font-mono uppercase tracking-[0.16em] transition-colors ${
-                      active ? 'text-studio' : 'text-muted hover:text-ink'
+                    className={`relative px-4 py-1.5 rounded-full text-[10px] font-mono uppercase tracking-[0.16em] transition-colors ${
+                      active ? 'text-studio bg-ink' : 'text-muted hover:text-ink'
                     }`}
                   >
-                    {active && (
-                      <motion.span
-                        layoutId="hanger-view-toggle"
-                        transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                        className="absolute inset-0 rounded-full bg-ink"
-                      />
-                    )}
                     <span className="relative z-10">{side}</span>
                   </button>
                 );
@@ -236,7 +221,6 @@ export default function FocusedHangerModal({
             </span>
           )}
 
-          {/* Colorway Pills */}
           <div className="flex flex-wrap items-center justify-center gap-1.5">
             {product.colorways.map((cw, idx) => {
               const isSelected = idx === colorIdx;
@@ -245,7 +229,7 @@ export default function FocusedHangerModal({
                   key={cw.name}
                   type="button"
                   onClick={() => setColorIdx(idx)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-[0.12em] border transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-mono uppercase tracking-[0.12em] border transition-colors ${
                     isSelected
                       ? 'border-ink bg-ink text-studio'
                       : 'border-hairline bg-white text-ink hover:border-ink/50'
@@ -263,7 +247,7 @@ export default function FocusedHangerModal({
         </div>
 
         {/* Live Stock Micro-Bar */}
-        <div className="flex items-center justify-center gap-3 sm:gap-4 px-4 py-2 bg-white/80 border border-hairline rounded-full">
+        <div className="flex items-center justify-center gap-3 sm:gap-4 px-4 py-2 bg-white border border-hairline rounded-full">
           <span className="font-mono text-[10px] uppercase tracking-widest text-muted">
             LIVE STOCK:
           </span>
@@ -296,7 +280,6 @@ export default function FocusedHangerModal({
           </div>
         </div>
 
-        {/* Primary CTA */}
         <button
           type="button"
           onClick={() => {
@@ -305,7 +288,7 @@ export default function FocusedHangerModal({
               `/product/${product.slug}?color=${encodeURIComponent(activeColorway.name)}`
             );
           }}
-          className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-ink text-studio hover:opacity-90 font-mono text-xs uppercase tracking-[0.18em] transition-all"
+          className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-ink text-studio hover:opacity-90 font-mono text-xs uppercase tracking-[0.18em] transition-opacity"
         >
           <span>SEE AVAILABILITY &amp; BUY</span>
           <ArrowRight className="w-4 h-4" strokeWidth={1.5} />

@@ -17,7 +17,7 @@ import {
   Unlock,
   Upload,
 } from 'lucide-react';
-import { THEME_PRESETS } from '../config/brandConfig';
+import { DEFAULT_BRAND_CONFIG, THEME_PRESETS } from '../config/brandConfig';
 import { SIZE_ORDER } from '../data/seedCatalog';
 import { useStore } from '../context/StoreContext';
 import { exportCatalogJson } from '../services/catalogService';
@@ -1075,7 +1075,8 @@ export default function AdminPage() {
                   type="button"
                   onClick={() => {
                     resetAllDemoData();
-                    setBrandDraft(brandConfig);
+                    setBrandDraft(DEFAULT_BRAND_CONFIG);
+                    setPriceDrafts({});
                   }}
                   className="w-full py-3 border border-rose-300 text-rose-700 hover:bg-rose-50 font-mono text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2"
                 >

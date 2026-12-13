@@ -7,10 +7,10 @@ export default {
   theme: {
     extend: {
       colors: {
-        studio: "var(--studio-bg, #F4F4F2)",
-        ink: "var(--ink-primary, #111111)",
-        muted: "var(--ink-secondary, #6B7280)",
-        accent: "var(--accent-color, #4ADE00)",
+        studio: "rgb(var(--studio-rgb, 244 244 242) / <alpha-value>)",
+        ink: "rgb(var(--ink-rgb, 17 17 17) / <alpha-value>)",
+        muted: "rgb(var(--muted-rgb, 107 114 128) / <alpha-value>)",
+        accent: "rgb(var(--accent-rgb, 74 222 0) / <alpha-value>)",
         hairline: "#E5E5E0",
       },
       fontFamily: {

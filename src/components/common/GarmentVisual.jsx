@@ -78,6 +78,7 @@ export default function GarmentVisual({
       src={src}
       alt={alt}
       draggable={draggable}
+      decoding="async"
       onError={() => setHasError(true)}
       className={`${
         isLocalPngCutout ? '' : 'studio-garment-blend'
