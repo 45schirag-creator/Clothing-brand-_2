@@ -167,6 +167,9 @@ export default function CartDrawer() {
           onClick={() => setIsCartOpen(false)}
         >
           <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Shopping Bag"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
@@ -462,14 +465,20 @@ export default function CartDrawer() {
                         type="text"
                         placeholder="Full Name *"
                         value={customerName}
-                        onChange={(e) => setCustomerName(e.target.value)}
+                        onChange={(e) => {
+                          setCustomerName(e.target.value);
+                          if (error) setError('');
+                        }}
                         className="px-3 py-2.5 bg-white border border-hairline text-xs focus:outline-none focus:border-ink"
                       />
                       <input
                         type="tel"
                         placeholder="10-Digit WhatsApp Phone *"
                         value={customerPhone}
-                        onChange={(e) => setCustomerPhone(e.target.value)}
+                        onChange={(e) => {
+                          setCustomerPhone(e.target.value);
+                          if (error) setError('');
+                        }}
                         className="px-3 py-2.5 bg-white border border-hairline font-mono text-xs focus:outline-none focus:border-ink"
                       />
                     </div>
@@ -478,7 +487,10 @@ export default function CartDrawer() {
                         rows={2}
                         placeholder="Full Street Address, Landmark & PIN Code *"
                         value={customerAddress}
-                        onChange={(e) => setCustomerAddress(e.target.value)}
+                        onChange={(e) => {
+                          setCustomerAddress(e.target.value);
+                          if (error) setError('');
+                        }}
                         className="w-full px-3 py-2.5 bg-white border border-hairline text-xs focus:outline-none focus:border-ink"
                       />
                     )}
@@ -567,13 +579,16 @@ export default function CartDrawer() {
                         </span>
                       </div>
                     )}
-
-                    {error && <p className="font-mono text-xs text-rose-600">{error}</p>}
                   </div>
                 </div>
 
                 {/* Sticky Checkout Footer */}
                 <div className="p-6 border-t border-hairline bg-white space-y-3">
+                  {error && (
+                    <p className="p-2.5 bg-rose-50 border border-rose-200 font-mono text-xs text-rose-700">
+                      {error}
+                    </p>
+                  )}
                   <div className="space-y-1 font-mono text-xs">
                     <div className="flex justify-between text-muted">
                       <span>SUBTOTAL</span>

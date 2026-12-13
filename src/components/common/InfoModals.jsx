@@ -26,6 +26,9 @@ export function StorePerksModal() {
           onClick={() => setIsPerksOpen(false)}
         >
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Store Perks and Local Delivery"
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
@@ -107,6 +110,9 @@ export function AboutModal() {
           onClick={() => setIsAboutOpen(false)}
         >
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`About ${brandConfig.brandName}`}
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
@@ -164,10 +170,10 @@ export function GlobalToast() {
       {toast && (
         <motion.div
           key={toast.id}
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: -14 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 12 }}
-          className="fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 bg-ink text-studio border border-white/15 shadow-xl flex items-center gap-2.5 max-w-[92vw]"
+          exit={{ opacity: 0, y: -10 }}
+          className="fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 bg-ink text-studio border border-white/15 shadow-xl flex items-center gap-2.5 max-w-[92vw] pointer-events-none"
         >
           <CheckCircle2
             className="w-4 h-4 shrink-0"

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, ChevronLeft, ChevronRight, Heart, X } from 'lucide-react';
@@ -18,21 +18,31 @@ export default function FocusedHangerModal({
   const [colorIdx, setColorIdx] = useState(0);
   const [viewSide, setViewSide] = useState('front');
 
+  const handlersRef = useRef({ onClose, onPrevProduct, onNextProduct });
+  handlersRef.current = { onClose, onPrevProduct, onNextProduct };
+
   useEffect(() => {
     setColorIdx(0);
     setViewSide('front');
   }, [product?.id]);
 
+  // Capture-phase keyboard handler stays active across re-renders (Esc, Left, Right)
   useEffect(() => {
     if (!product) return undefined;
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-      else if (e.key === 'ArrowLeft') onPrevProduct();
-      else if (e.key === 'ArrowRight') onNextProduct();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        handlersRef.current.onClose();
+      } else if (e.key === 'ArrowLeft') {
+        handlersRef.current.onPrevProduct();
+      } else if (e.key === 'ArrowRight') {
+        handlersRef.current.onNextProduct();
+      }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [product, onClose, onPrevProduct, onNextProduct]);
+    window.addEventListener('keydown', handleKeyDown, { capture: true });
+    return () => window.removeEventListener('keydown', handleKeyDown, { capture: true });
+  }, [product?.id]);
 
   if (!product) return null;
 
@@ -50,11 +60,14 @@ export default function FocusedHangerModal({
 
   return (
     <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${product.name} Hanger Inspection`}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.16 }}
-      className="fixed inset-0 z-50 bg-studio/[0.98] flex flex-col justify-between overflow-y-auto"
+      transition={{ duration: 0.14 }}
+      className="fixed inset-0 z-50 bg-studio flex flex-col justify-between overflow-y-auto"
     >
       {/* Top Bar */}
       <div className="max-w-[1440px] mx-auto w-full px-4 sm:px-8 pt-5 pb-2 flex items-center justify-between">
@@ -116,7 +129,7 @@ export default function FocusedHangerModal({
           <div className="w-72 sm:w-96 h-[7px] rounded-full brushed-steel-rod opacity-80 mb-[-42px] sm:mb-[-48px] z-10 pointer-events-none" />
 
           <div className="relative w-full h-[310px] sm:h-[380px] md:h-[420px] flex items-center justify-center">
-            {/* Depth-of-Field Blurred Colorway Previews (Behind & Right) */}
+            {/* Depth-of-Field Blurred Colorway Previews — clearly exposed & unobstructed on right */}
             {secondaryColorways.slice(0, 3).map(({ cw, idx }, stackIndex) => (
               <motion.button
                 key={cw.name}
@@ -124,16 +137,17 @@ export default function FocusedHangerModal({
                 onClick={() => setColorIdx(idx)}
                 initial={false}
                 animate={{
-                  x: 110 + stackIndex * 54,
-                  y: 10 + stackIndex * 4,
-                  scale: 0.88 - stackIndex * 0.06,
+                  x: 185 + stackIndex * 96,
+                  y: 12 + stackIndex * 4,
+                  scale: 0.84 - stackIndex * 0.05,
                   opacity: 0.65 - stackIndex * 0.14,
                 }}
-                whileHover={{ opacity: 0.9, scale: 0.91 }}
+                whileHover={{ opacity: 0.92, scale: 0.88 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 26 }}
                 style={{ zIndex: 10 - stackIndex }}
+                aria-label={`Switch colorway to ${cw.name}`}
                 title={`Switch to ${cw.name}`}
-                className="hidden sm:flex absolute w-[220px] md:w-[270px] h-[300px] md:h-[360px] items-center justify-center blur-[2px] cursor-pointer"
+                className="hidden sm:flex absolute w-[165px] md:w-[185px] h-[260px] md:h-[310px] items-center justify-center blur-[2px] cursor-pointer"
               >
                 <GarmentVisual
                   src={cw.frontImage}
@@ -146,13 +160,13 @@ export default function FocusedHangerModal({
               </motion.button>
             ))}
 
-            {/* Active Focused Garment — Instant Non-Blocking Crossfade */}
+            {/* Active Focused Garment */}
             <motion.div
               key={`${product.id}-${activeColorway.name}-${effectiveSide}`}
               initial={{ opacity: 0.35, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.15, ease: 'easeOut' }}
-              className="relative z-20 w-[250px] sm:w-[310px] md:w-[340px] h-[300px] sm:h-[370px] md:h-[410px] flex items-center justify-center will-change-transform"
+              transition={{ duration: 0.14, ease: 'easeOut' }}
+              className="pointer-events-none relative z-20 w-[250px] sm:w-[300px] md:w-[330px] h-[300px] sm:h-[370px] md:h-[410px] flex items-center justify-center will-change-transform"
             >
               <GarmentVisual
                 src={displayedImage}
@@ -177,7 +191,7 @@ export default function FocusedHangerModal({
       </div>
 
       {/* Bottom Interactive Inspection Controls */}
-      <div className="max-w-3xl mx-auto w-full px-4 pb-6 pt-2 flex flex-col items-center gap-3.5 text-center">
+      <div className="max-w-3xl mx-auto w-full px-4 pb-6 pt-2 flex flex-col items-center gap-3 text-center">
         <div>
           <h2 className="font-display font-extrabold text-lg sm:text-2xl uppercase tracking-[0.08em] text-ink">
             {product.name}
@@ -191,8 +205,10 @@ export default function FocusedHangerModal({
                 ₹{product.mrp.toLocaleString('en-IN')}
               </span>
             )}
-            <span className="text-[11px] text-muted">• {product.fabric.split(',')[0]}</span>
           </div>
+          <p className="font-mono text-[10px] sm:text-[11px] text-muted mt-0.5">
+            {product.fabric.split(',')[0]}
+          </p>
         </div>
 
         {/* Front / Back Toggle + Colorway Swatches */}

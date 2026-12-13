@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { useStore } from '../context/StoreContext';
 import ClothingRackHero from '../components/rack/ClothingRackHero';
@@ -17,17 +17,25 @@ export default function HomePage() {
   const inspectedIdx = products.findIndex((p) => p.id === inspectedProductId);
   const inspectedProduct = inspectedIdx >= 0 ? products[inspectedIdx] : null;
 
-  const handlePrevProduct = () => {
-    if (products.length === 0) return;
-    const prevIdx = (inspectedIdx - 1 + products.length) % products.length;
-    setInspectedProductId(products[prevIdx].id);
-  };
+  const handleClose = useCallback(() => setInspectedProductId(null), []);
 
-  const handleNextProduct = () => {
-    if (products.length === 0) return;
-    const nextIdx = (inspectedIdx + 1) % products.length;
-    setInspectedProductId(products[nextIdx].id);
-  };
+  const handlePrevProduct = useCallback(() => {
+    setInspectedProductId((currentId) => {
+      if (products.length === 0) return null;
+      const idx = products.findIndex((p) => p.id === currentId);
+      const prevIdx = (idx - 1 + products.length) % products.length;
+      return products[prevIdx].id;
+    });
+  }, [products]);
+
+  const handleNextProduct = useCallback(() => {
+    setInspectedProductId((currentId) => {
+      if (products.length === 0) return null;
+      const idx = products.findIndex((p) => p.id === currentId);
+      const nextIdx = (idx + 1) % products.length;
+      return products[nextIdx].id;
+    });
+  }, [products]);
 
   return (
     <>
@@ -41,7 +49,7 @@ export default function HomePage() {
         {inspectedProduct && (
           <FocusedHangerModal
             product={inspectedProduct}
-            onClose={() => setInspectedProductId(null)}
+            onClose={handleClose}
             onPrevProduct={handlePrevProduct}
             onNextProduct={handleNextProduct}
           />

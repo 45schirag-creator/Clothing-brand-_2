@@ -65,6 +65,9 @@ export default function ReserveModal({ isOpen, onClose, product, colorway, size 
       onClick={resetAndClose}
     >
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label="24-Hour Free Store Hold"
         initial={{ opacity: 0, scale: 0.96, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         onClick={(e) => e.stopPropagation()}

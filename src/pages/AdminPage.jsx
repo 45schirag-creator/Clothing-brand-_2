@@ -2,9 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
+  ArrowRight,
   ArrowUpRight,
   Download,
-  ExternalLink,
   LayoutDashboard,
   Lock,
   MessageCircle,
@@ -893,7 +893,7 @@ export default function AdminPage() {
                   className="inline-flex items-center gap-1.5 px-4 py-2 bg-ink text-studio font-mono text-[11px] uppercase tracking-widest"
                 >
                   <span>SAVE &amp; PREVIEW LIVE STOREFRONT</span>
-                  <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                 </button>
               </div>
 

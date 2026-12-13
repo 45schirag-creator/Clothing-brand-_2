@@ -32,8 +32,11 @@ export default function ShopTheLookDrawer({ look, onClose }) {
     if (!look) return;
     const defaults = {};
     resolvedItems.forEach(({ product, colorway }) => {
+      const mStock = colorway.stock?.M ?? 0;
       const available =
-        SIZE_ORDER.find((s) => (colorway.stock?.[s] ?? 0) > 0) || 'M';
+        mStock > 0
+          ? 'M'
+          : SIZE_ORDER.find((s) => (colorway.stock?.[s] ?? 0) > 0) || 'M';
       defaults[product.id] = available;
     });
     setSelectedSizes(defaults);
@@ -63,6 +66,9 @@ export default function ShopTheLookDrawer({ look, onClose }) {
           onClick={onClose}
         >
           <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Shop ${look.title}`}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
@@ -99,7 +105,11 @@ export default function ShopTheLookDrawer({ look, onClose }) {
               <p className="text-xs text-muted leading-relaxed">{look.description}</p>
 
               {resolvedItems.map(({ product, colorway, role }) => {
-                const chosenSize = selectedSizes[product.id] || 'M';
+                const chosenSize =
+                  selectedSizes[product.id] ||
+                  ((colorway.stock?.M ?? 0) > 0
+                    ? 'M'
+                    : SIZE_ORDER.find((s) => (colorway.stock?.[s] ?? 0) > 0) || 'M');
                 return (
                   <div
                     key={product.id}

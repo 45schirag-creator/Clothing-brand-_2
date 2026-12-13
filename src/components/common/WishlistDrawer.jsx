@@ -23,6 +23,9 @@ export default function WishlistDrawer() {
           onClick={() => setIsWishlistOpen(false)}
         >
           <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Saved Items"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
@@ -106,7 +109,8 @@ export default function WishlistDrawer() {
                         type="button"
                         onClick={() => toggleWishlist(product.id)}
                         className="p-2 text-muted hover:text-rose-600"
-                        aria-label="Remove from wishlist"
+                        aria-label={`Remove ${product.name} from saved`}
+                        title="Remove from saved"
                       >
                         <Trash2 className="w-4 h-4" strokeWidth={1.5} />
                       </button>

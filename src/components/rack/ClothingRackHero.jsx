@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { RACK_CATEGORIES } from '../../data/seedCatalog';
 import { useStore } from '../../context/StoreContext';
@@ -172,21 +172,22 @@ export default function ClothingRackHero({ onInspectProduct }) {
             </div>
           </div>
 
-          {/* Garments Hanging Along the Rod */}
-          <div className="rack-stage-perspective relative -mt-[56px] lg:-mt-[62px] xl:-mt-[65px] w-full px-8 flex items-start justify-center min-h-[290px] lg:min-h-[340px] xl:min-h-[370px] pt-2">
-            <AnimatePresence initial={false}>
-              {filteredProducts.map((product, idx) => (
-                <RackGarment
-                  key={product.id}
-                  product={product}
-                  index={idx}
-                  hoveredIndex={hoveredIndex}
-                  onHover={handleDesktopHover}
-                  onSelect={onInspectProduct}
-                  totalCount={filteredProducts.length}
-                />
-              ))}
-            </AnimatePresence>
+          {/* Garments Hanging Along the Rod — Immediate category swap without exit-lag */}
+          <div
+            key={selectedCategory}
+            className="rack-stage-perspective relative -mt-[56px] lg:-mt-[62px] xl:-mt-[65px] w-full px-8 flex items-start justify-center min-h-[290px] lg:min-h-[340px] xl:min-h-[370px] pt-2"
+          >
+            {filteredProducts.map((product, idx) => (
+              <RackGarment
+                key={product.id}
+                product={product}
+                index={idx}
+                hoveredIndex={hoveredIndex}
+                onHover={handleDesktopHover}
+                onSelect={onInspectProduct}
+                totalCount={filteredProducts.length}
+              />
+            ))}
           </div>
         </div>
 
